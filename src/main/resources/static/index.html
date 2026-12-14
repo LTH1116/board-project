@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="jp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Board</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f7f7f8;
+            color: #222;
+            font-family:
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "Segoe UI",
+                    Roboto,
+                    "Noto Sans KR",
+                    Arial,
+                    sans-serif;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* =========================
+           Header
+        ========================= */
+
+        .header {
+            height: 64px;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .header-inner {
+            width: 1100px;
+            max-width: calc(100% - 40px);
+            height: 100%;
+            margin: 0 auto;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .nav-link {
+            border: none;
+            background: none;
+            color: #666;
+            padding: 8px 10px;
+        }
+
+        .nav-link:hover {
+            color: #111;
+        }
+
+        .login-button {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+        }
+
+        .login-button:hover {
+            background: #f5f5f5;
+        }
+
+        /* =========================
+           Main
+        ========================= */
+
+        .main {
+            width: 1100px;
+            max-width: calc(100% - 40px);
+            margin: 0 auto;
+            padding: 45px 0 70px;
+        }
+
+        .page-title {
+            margin-bottom: 28px;
+        }
+
+        .page-title h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .page-title p {
+            margin: 0;
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* =========================
+           Board
+        ========================= */
+
+        .board {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .board-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .write-button {
+            border: none;
+            background: #222;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .write-button:hover {
+            background: #444;
+        }
+
+        /* =========================
+           Table
+        ========================= */
+
+        .post-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .post-table th {
+            background: #fafafa;
+            color: #777;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 14px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .post-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .post-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .post-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .post-title {
+            text-align: left !important;
+            font-weight: 500;
+        }
+
+        .post-title button {
+            border: none;
+            background: none;
+            padding: 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: #222;
+            text-align: left;
+        }
+
+        .post-title button:hover {
+            text-decoration: underline;
+        }
+
+        .post-number {
+            width: 80px;
+            color: #999;
+        }
+
+        .post-author {
+            width: 120px;
+            color: #666;
+        }
+
+        .post-date {
+            width: 160px;
+            color: #999;
+        }
+
+        /* =========================
+           Empty
+        ========================= */
+
+        .empty {
+            padding: 70px 20px !important;
+            text-align: center !important;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        /* =========================
+           Modal
+        ========================= */
+
+        .modal {
+            display: none;
+
+            position: fixed;
+            inset: 0;
+
+            background: rgba(0, 0, 0, 0.45);
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 600px;
+            max-width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close-button {
+            border: none;
+            background: none;
+            font-size: 24px;
+            color: #888;
+        }
+
+        .close-button:hover {
+            color: #222;
+        }
+
+        /* =========================
+           Form
+        ========================= */
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 11px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #777;
+        }
+
+        .form-group textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .button {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 9px 15px;
+            border-radius: 6px;
+        }
+
+        .button:hover {
+            background: #f5f5f5;
+        }
+
+        .button.primary {
+            border-color: #222;
+            background: #222;
+            color: white;
+        }
+
+        .button.primary:hover {
+            background: #444;
+        }
+
+        .button.danger {
+            border-color: #dc3545;
+            background: #dc3545;
+            color: white;
+        }
+
+        /* =========================
+           Post Detail
+        ========================= */
+
+        .detail-title {
+            margin: 0 0 12px;
+            font-size: 25px;
+        }
+
+        .detail-info {
+            display: flex;
+            gap: 15px;
+            color: #999;
+            font-size: 13px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-content {
+            min-height: 180px;
+            padding: 25px 0;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .detail-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        /* =========================
+           Comments
+        ========================= */
+
+        .comments {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .comments h3 {
+            margin: 0 0 15px;
+            font-size: 16px;
+        }
+
+        .comment-item {
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comment-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .comment-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .comment-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .small-button {
+            border: none;
+            background: none;
+            color: #888;
+            font-size: 12px;
+            padding: 3px 5px;
+        }
+
+        .small-button:hover {
+            color: #222;
+            text-decoration: underline;
+        }
+
+        .comment-form {
+            margin-top: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            min-height: 90px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+            resize: vertical;
+        }
+
+        .comment-form button {
+            margin-top: 8px;
+        }
+
+        /* =========================
+           Member
+        ========================= */
+
+        .member-info {
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .member-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        /* =========================
+           Footer
+        ========================= */
+
+        .footer {
+            border-top: 1px solid #e5e5e5;
+            background: white;
+            padding: 25px 0;
+            color: #999;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* =========================
+           Loading
+        ========================= */
+
+        .loading {
+            padding: 50px;
+            text-align: center;
+            color: #999;
+        }
+
+        /* =========================
+           Responsive
+        ========================= */
+
+        @media (max-width: 700px) {
+
+            .nav {
+                display: none;
+            }
+
+            .post-author {
+                display: none;
+            }
+
+            .post-table th:nth-child(3),
+            .post-table td:nth-child(3) {
+                display: none;
+            }
+
+            .main {
+                padding-top: 30px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="header-inner">
+
+        <a href="/" class="logo">
+            Board
+        </a>
+
+        <nav class="nav">
+
+            <button class="nav-link" onclick="loadPosts()">
+                掲示板
+            </button>
+
+            <button class="nav-link" onclick="openMemberModal()">
+                会員登録
+            </button>
+
+            <button class="login-button" id="authButton" onclick="openLoginModal()">
+                ログイン
+            </button>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<main class="main">
+
+    <section class="page-title">
+
+        <h1>掲示板</h1>
+
+        <p>
+            自由に話しましょう。
+        </p>
+
+    </section>
+
+
+    <section class="board">
+
+        <div class="board-header">
+
+            <h2>
+                すべての投稿
+            </h2>
+
+            <button
+                    class="write-button"
+                    onclick="openWriteModal()"
+            >
+                作文
+            </button>
+
+        </div>
+
+
+        <table class="post-table">
+
+            <thead>
+
+            <tr>
+
+                <th class="post-number">
+                    番号
+                </th>
+
+                <th>
+                    タイトル
+                </th>
+
+                <th class="post-author">
+                    作成者
+                </th>
+
+                <th class="post-date">
+                    作成日時
+                </th>
+
+            </tr>
+
+            </thead>
+
+            <tbody id="postList">
+
+            <tr>
+                <td colspan="4" class="loading">
+                    投稿を読み込んでいます...
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+
+
+<footer class="footer">
+
+    <div>
+        Board Project · Spring Boot
+    </div>
+
+</footer>
+
+
+<!-- =====================================================
+     投稿作成 Modal
+===================================================== -->
+
+<div
+        id="writeModal"
+        class="modal"
+        onclick="closeModalByBackground(event, 'writeModal')"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+                投稿作成
+            </h2>
+
+            <button
+                    class="close-button"
+                    onclick="closeModal('writeModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form onsubmit="createPost(event)">
+
+            <div class="form-group">
+
+                <label for="postTitle">
+                    タイトル
+                </label>
+
+                <input
+                        id="postTitle"
+                        type="text"
+                        placeholder="タイトルを入力してください。"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="postContent">
+                    内容
+                </label>
+
+                <textarea
+                        id="postContent"
+                        placeholder="投稿内容を入力してください。"
+                        required
+                ></textarea>
+
+            </div>
+
+
+
+            <div class="form-buttons">
+
+                <button
+                        type="button"
+                        class="button"
+                        onclick="closeModal('writeModal')"
+                >
+                    キャンセル
+                </button>
+
+                <button
+                        type="submit"
+                        class="button primary"
+                >
+                    投稿する
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     投稿詳細 Modal
+===================================================== -->
+
+<div
+        id="detailModal"
+        class="modal"
+        onclick="closeModalByBackground(event, 'detailModal')"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+                投稿詳細
+            </h2>
+
+            <button
+                    class="close-button"
+                    onclick="closeModal('detailModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div id="postDetail">
+
+            投稿を読み込んでいます...
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     投稿編集 Modal
+===================================================== -->
+
+<div
+        id="editPostModal"
+        class="modal"
+        onclick="closeModalByBackground(event, 'editPostModal')"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+                投稿修正
+            </h2>
+
+            <button
+                    class="close-button"
+                    onclick="closeModal('editPostModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form onsubmit="updatePost(event)">
+
+            <input
+                    type="hidden"
+                    id="editPostId"
+            >
+
+
+            <div class="form-group">
+
+                <label for="editPostTitle">
+                    タイトル
+                </label>
+
+                <input
+                        id="editPostTitle"
+                        type="text"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="editPostContent">
+                    内容
+                </label>
+
+                <textarea
+                        id="editPostContent"
+                        required
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-buttons">
+
+                <button
+                        type="button"
+                        class="button"
+                        onclick="closeModal('editPostModal')"
+                >
+                    キャンセル
+                </button>
+
+                <button
+                        type="submit"
+                        class="button primary"
+                >
+                    修正する
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     ログイン Modal
+===================================================== -->
+
+<div id="loginModal" class="modal" onclick="closeModalByBackground(event, 'loginModal')">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>ログイン</h2>
+            <button class="close-button" onclick="closeModal('loginModal')">×</button>
+        </div>
+
+        <form onsubmit="login(event)">
+            <div class="form-group">
+                <label for="loginEmail">メールアドレス</label>
+                <input id="loginEmail" type="email" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">パスワード</label>
+                <input id="loginPassword" type="password" required>
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="button" onclick="closeModal('loginModal')">キャンセル</button>
+                <button type="submit" class="button primary">ログイン</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     会員登録 Modal
+===================================================== -->
+
+<div
+        id="memberModal"
+        class="modal"
+        onclick="closeModalByBackground(event, 'memberModal')"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+                会員登録
+            </h2>
+
+            <button
+                    class="close-button"
+                    onclick="closeModal('memberModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form onsubmit="createMember(event)">
+
+            <div class="form-group">
+
+                <label for="memberEmail">
+                    メールアドレス
+                </label>
+
+                <input
+                        id="memberEmail"
+                        type="email"
+                        placeholder="test@example.com"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="memberPassword">
+                    パスワード
+                </label>
+
+                <input
+                        id="memberPassword"
+                        type="password"
+                        minlength="8"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="memberNickname">
+                    ニックネーム
+                </label>
+
+                <input
+                        id="memberNickname"
+                        type="text"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-buttons">
+
+                <button
+                        type="button"
+                        class="button"
+                        onclick="closeModal('memberModal')"
+                >
+                    キャンセル
+                </button>
+
+                <button
+                        type="submit"
+                        class="button primary"
+                >
+                    登録する
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     会員情報 Modal
+===================================================== -->
+
+<div
+        id="memberInfoModal"
+        class="modal"
+        onclick="closeModalByBackground(event, 'memberInfoModal')"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>
+                会員情報
+            </h2>
+
+            <button
+                    class="close-button"
+                    onclick="closeModal('memberInfoModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="infoMemberId">
+                会員ID
+            </label>
+
+            <input
+                    id="infoMemberId"
+                    type="number"
+                    value="1"
+            >
+
+        </div>
+
+
+        <div id="memberInfo">
+            会員情報を読み込んでください。
+        </div>
+
+
+        <div class="form-buttons">
+
+            <button
+                    class="button"
+                    onclick="loadMemberInfo()"
+            >
+                照会
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /*
+     * =====================================================
+     * 共通関数
+     * =====================================================
+     */
+
+    let currentMember = null;
+
+    async function loadCurrentMember() {
+        try {
+            currentMember = await request('/api/auth/me');
+        } catch (error) {
+            currentMember = null;
+        }
+        updateAuthButton();
+    }
+
+    function updateAuthButton() {
+        const button = document.getElementById('authButton');
+        if (!button) return;
+        button.textContent = currentMember ? 'ログアウト' : 'ログイン';
+        button.onclick = currentMember ? logout : openLoginModal;
+    }
+
+    function openLoginModal() {
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+        openModal('loginModal');
+    }
+
+    async function login(event) {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        try {
+            currentMember = await request('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, password })
+            });
+            closeModal('loginModal');
+            updateAuthButton();
+            alert(`${currentMember.nickname}さんがログインしました。`);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function logout() {
+        try {
+            await request('/api/auth/logout', { method: 'POST' });
+            currentMember = null;
+            updateAuthButton();
+            alert('ログアウトしました。');
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function request(url, options = {}) {
+
+        const response = await fetch(url, {
+            headers: {
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            },
+            ...options
+        });
+
+        let data = null;
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            data = null;
+        }
+
+        if (!response.ok) {
+
+            const message =
+                data?.message ||
+                data?.error ||
+                'サーバーエラーが発生しました。';
+
+            throw new Error(message);
+        }
+
+        return data;
+    }
+
+
+    function showError(error) {
+
+        console.error(error);
+
+        alert(
+            error.message ||
+            'エラーが発生しました。'
+        );
+    }
+
+
+    function closeModal(id) {
+
+        document
+            .getElementById(id)
+            .classList.remove('show');
+    }
+
+
+    function openModal(id) {
+
+        document
+            .getElementById(id)
+            .classList.add('show');
+    }
+
+
+    function closeModalByBackground(event, id) {
+
+        if (event.target.id === id) {
+            closeModal(id);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * ポスト一覧
+     * GET /api/posts
+     * =====================================================
+     */
+
+    async function loadPosts() {
+
+        const tbody =
+            document.getElementById('postList');
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="loading">
+                    投稿を読み込んでいます...
+                </td>
+            </tr>
+        `;
+
+        try {
+
+            const posts =
+                await request('/api/posts');
+
+            tbody.innerHTML = '';
+
+            if (!posts || posts.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty">
+                            <div class="empty-icon">📝</div>
+                            投稿がありません。
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+
+            posts.forEach(post => {
+
+                const tr =
+                    document.createElement('tr');
+
+                const createdAt =
+                    formatDate(post.createdAt);
+
+                tr.innerHTML = `
+                    <td class="post-number">
+                        ${post.postId}
+                    </td>
+
+                    <td class="post-title">
+                        <button
+                            onclick="openPostDetail(${post.postId})"
+                        >
+                            ${escapeHtml(post.title)}
+                        </button>
+                    </td>
+
+                    <td class="post-author">
+                        ${escapeHtml(post.nickname)}
+                    </td>
+
+                    <td class="post-date">
+                        ${createdAt}
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+
+        } catch (error) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty">
+                        <投稿を読み込めませんでした></投稿を読み込めませんでした>。
+                    </td>
+                </tr>
+            `;
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * ポスト作成
+     * POST /api/posts
+     * =====================================================
+     */
+
+    function openWriteModal() {
+
+        if (!currentMember) {
+            alert('ログインが必要です。');
+            openLoginModal();
+            return;
+        }
+
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postContent').value = '';
+
+        openModal('writeModal');
+    }
+
+
+    async function createPost(event) {
+
+        event.preventDefault();
+
+        const title =
+            document.getElementById('postTitle').value.trim();
+
+        const content =
+            document.getElementById('postContent').value.trim();
+
+        try {
+
+            await request('/api/posts', {
+
+                method: 'POST',
+
+                body: JSON.stringify({
+                    title,
+                    content
+                })
+            });
+
+
+            alert('投稿を作成しました.');
+
+            closeModal('writeModal');
+
+            await loadPosts();
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * ポスト詳細
+     * GET /api/posts/{postId}
+     * =====================================================
+     */
+
+    async function openPostDetail(postId) {
+
+        openModal('detailModal');
+
+        const detail =
+            document.getElementById('postDetail');
+
+        detail.innerHTML =
+            '<div class="loading">投稿を読み込んでいます...</div>';
+
+        try {
+
+            const post =
+                await request(`/api/posts/${postId}`);
+
+
+            detail.innerHTML = `
+
+            <h1 class="detail-title">
+                ${escapeHtml(post.title)}
+            </h1>
+
+            <div class="detail-info">
+
+                <span>
+                    投稿番号: ${post.postId}
+                </span>
+
+                <span>
+                    作成者: ${escapeHtml(post.nickname)}
+                </span>
+
+                <span>
+                    ${formatDate(post.createdAt)}
+                </span>
+
+            </div>
+
+            <div class="detail-content">
+                ${escapeHtml(post.content)}
+            </div>
+
+
+            ${currentMember && currentMember.memberId === post.memberId ? `
+            <div class="detail-buttons">
+                <button class="button" onclick="openEditPostModal(${post.postId})">修正</button>
+                <button class="button danger" onclick="deletePost(${post.postId})">削除</button>
+            </div>` : ''}
+
+
+            <div class="comments">
+
+                <h3>
+                    コメント
+                </h3>
+
+                <div id="commentList">
+                    コメントを読み込んでいます...
+                </div>
+
+
+                <div class="comment-form">
+
+                    <textarea
+                        id="commentContent"
+                        placeholder="コメントを入力してください。"
+                    ></textarea>
+
+                    <button
+                        type="button"
+                        id="createCommentButton"
+                        class="button primary"
+                    >
+                        コメント 作成
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+
+            // コメント作成ボタンにイベントを登録
+            const createCommentButton =
+                document.getElementById('createCommentButton');
+
+            createCommentButton.addEventListener('click', () => {
+                createComment(post.postId);
+            });
+
+
+            // コメント一覧を読み込む
+            await loadComments(post.postId);
+
+
+        } catch (error) {
+
+            detail.innerHTML = '';
+
+            showError(error);
+        }
+    }
+    /*
+     * =====================================================
+     * ポスト修正
+     * PATCH /api/posts/{postId}
+     * =====================================================
+     */
+
+    async function openEditPostModal(postId) {
+
+        try {
+
+            const post =
+                await request(`/api/posts/${postId}`);
+
+
+            document.getElementById('editPostId').value =
+                post.postId;
+
+            document.getElementById('editPostTitle').value =
+                post.title;
+
+            document.getElementById('editPostContent').value =
+                post.content;
+
+
+            closeModal('detailModal');
+
+            openModal('editPostModal');
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    async function updatePost(event) {
+
+        event.preventDefault();
+
+
+        const postId =
+            document.getElementById('editPostId').value;
+
+        const title =
+            document.getElementById('editPostTitle').value.trim();
+
+        const content =
+            document.getElementById('editPostContent').value.trim();
+
+
+        try {
+
+            await request(`/api/posts/${postId}`, {
+
+                method: 'PATCH',
+
+                body: JSON.stringify({
+                    title,
+                    content
+                })
+            });
+
+
+            alert('投稿を修正しました.');
+
+            closeModal('editPostModal');
+
+            await loadPosts();
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * ポスト削除
+     * DELETE /api/posts/{postId}
+     * =====================================================
+     */
+
+    async function deletePost(postId) {
+
+        const confirmed =
+            confirm('この投稿を削除しますか？');
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        try {
+
+            await request(`/api/posts/${postId}`, {
+
+                method: 'DELETE'
+            });
+
+
+            alert('投稿を削除しました.');
+
+            closeModal('detailModal');
+
+            await loadPosts();
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * コメント一覧
+     * GET /api/comments/post/{postId}
+     * =====================================================
+     */
+
+    async function loadComments(postId) {
+
+        const commentList =
+            document.getElementById('commentList');
+
+        if (!commentList) {
+            return;
+        }
+
+
+        try {
+
+            const comments =
+                await request(`/api/comments/post/${postId}`);
+
+
+            if (!comments || comments.length === 0) {
+
+                commentList.innerHTML =
+                    '<p style="color:#999;">コメントがありません。</p>';
+
+                return;
+            }
+
+
+            commentList.innerHTML = '';
+
+
+            comments.forEach(comment => {
+
+                const item =
+                    document.createElement('div');
+
+                item.className =
+                    'comment-item';
+
+
+                item.innerHTML = `
+
+                    <div class="comment-info">
+
+                        <span>
+                            ${escapeHtml(comment.nickname)}
+                        </span>
+
+                        <span>
+                            ${formatDate(comment.createdAt)}
+                        </span>
+
+                    </div>
+
+
+                    <div class="comment-content">
+                        ${escapeHtml(comment.content)}
+                    </div>
+
+
+                    ${currentMember && currentMember.memberId === comment.memberId ? `
+                    <div class="comment-actions">
+                        <button class="small-button" onclick="updateComment(${comment.commentId}, ${postId})">修正</button>
+                        <button class="small-button" onclick="deleteComment(${comment.commentId}, ${postId})">削除</button>
+                    </div>` : ''}
+                `;
+
+
+                commentList.appendChild(item);
+            });
+
+        } catch (error) {
+
+            commentList.innerHTML =
+                '<p style="color:#999;">コメントを読み込めませんでした。</p>';
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * コメント作成
+     * POST /api/comments
+     * =====================================================
+     */
+
+    async function createComment(postId) {
+
+        if (!currentMember) {
+            alert('ログインが必要です。');
+            openLoginModal();
+            return;
+        }
+
+        const textarea =
+            document.getElementById('commentContent');
+
+
+        if (!textarea) {
+            return;
+        }
+
+
+        const content =
+            textarea.value.trim();
+
+
+        if (!content) {
+
+            alert('コメントを入力してください。');
+
+            return;
+        }
+
+
+        try {
+
+            await request('/api/comments', {
+
+                method: 'POST',
+
+                body: JSON.stringify({
+                    postId,
+                    content
+                })
+            });
+
+
+            textarea.value = '';
+
+            alert('コメントを作成しました.');
+
+            await loadComments(postId);
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * コメント修正
+     * PATCH /api/comments/{commentId}
+     * =====================================================
+     */
+
+    async function updateComment(commentId, postId) {
+
+        const content =
+            prompt(
+                '修正するコメントを入力してください。'
+            );
+
+
+        if (content === null) {
+            return;
+        }
+
+
+        if (!content.trim()) {
+
+            alert('コメントを入力してください。');
+
+            return;
+        }
+
+
+        try {
+
+            await request(`/api/comments/${commentId}`, {
+
+                method: 'PATCH',
+
+                body: JSON.stringify({
+                    content: content.trim()
+                })
+            });
+
+
+            alert('コメントを修正しました.');
+
+            await loadComments(postId);
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * コメント削除
+     * DELETE /api/comments/{commentId}
+     * =====================================================
+     */
+
+    async function deleteComment(commentId, postId) {
+
+        const confirmed =
+            confirm('このコメントを削除しますか？');
+
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        try {
+
+            await request(`/api/comments/${commentId}`, {
+
+                method: 'DELETE'
+            });
+
+
+            alert('コメントを削除しました.');
+
+            await loadComments(postId);
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * 会員登録
+     * POST /api/members
+     * =====================================================
+     */
+
+    function openMemberModal() {
+
+        document.getElementById('memberEmail').value = '';
+        document.getElementById('memberPassword').value = '';
+        document.getElementById('memberNickname').value = '';
+
+        openModal('memberModal');
+    }
+
+
+    async function createMember(event) {
+
+        event.preventDefault();
+
+
+        const email =
+            document.getElementById('memberEmail').value.trim();
+
+        const password =
+            document.getElementById('memberPassword').value;
+
+        const nickname =
+            document.getElementById('memberNickname').value.trim();
+
+
+        try {
+
+            const member =
+                await request('/api/members', {
+
+                    method: 'POST',
+
+                    body: JSON.stringify({
+                        email,
+                        password,
+                        nickname
+                    })
+                });
+
+
+            alert(
+                `会員登録が完了しました。\nニックネーム: ${member.nickname}`
+            );
+
+
+            closeModal('memberModal');
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * 会員貯回
+     * GET /api/members/{memberId}
+     * =====================================================
+     */
+
+    function openMemberInfo() {
+
+        openModal('memberInfoModal');
+
+        document.getElementById('memberInfo').innerHTML =
+            '会員IDを入力して「照会」を押してください。';
+    }
+
+
+    async function loadMemberInfo() {
+
+        const memberId =
+            Number(
+                document.getElementById('infoMemberId').value
+            );
+
+
+        if (!memberId) {
+
+            alert('会員IDを入力してください。');
+
+            return;
+        }
+
+
+        try {
+
+            const member =
+                await request(`/api/members/${memberId}`);
+
+
+            document.getElementById('memberInfo').innerHTML = `
+
+                <div class="member-info">
+
+                    <p>
+                        <strong>会員ID:</strong>
+                        ${member.memberId}
+                    </p>
+
+                    <p>
+                        <strong>メール:</strong>
+                        ${escapeHtml(member.email)}
+                    </p>
+
+                    <p>
+                        <strong>ニックネーム:</strong>
+                        ${escapeHtml(member.nickname)}
+                    </p>
+
+                </div>
+            `;
+
+        } catch (error) {
+
+            showError(error);
+        }
+    }
+
+
+    /*
+     * =====================================================
+     * 日にち処理
+     * =====================================================
+     */
+
+    function formatDate(value) {
+
+        if (!value) {
+            return '-';
+        }
+
+
+        const date =
+            new Date(value);
+
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+
+        return date.toLocaleString(
+            'ja-JP',
+            {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            }
+        );
+    }
+
+
+    /*
+     * =====================================================
+     * XSS防止
+     * =====================================================
+     */
+
+    function escapeHtml(value) {
+
+        if (value === null || value === undefined) {
+            return '';
+        }
+
+
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+
+    /*
+     * =====================================================
+     * 初期実行
+     * =====================================================
+     */
+
+    loadCurrentMember().then(loadPosts);
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+            loadPosts();
+        }
+    );
+
+</script>
+
+</body>
+</html>
